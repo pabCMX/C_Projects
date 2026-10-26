@@ -38,7 +38,8 @@ static const uint32_t W_PRIME_COUNT =
 #define PATTERN_LIMIT 127 // Primes from 17 up to this one use word patterns instead of marking.
 
 // pattern[i] holds p words for base prime index i (only for 17 <= p <= PATTERN_LIMIT).
-static uint64_t *pattern[32];
+// There are at most PATTERN_LIMIT / 2 + 1 primes up to PATTERN_LIMIT, so this fits any cutoff.
+static uint64_t *pattern[PATTERN_LIMIT / 2 + 2];
 static uint32_t  pattern_end = W_PRIME_COUNT + 1; // First base prime index that marks normally.
 
 uint64_t isqrt(uint64_t n) {

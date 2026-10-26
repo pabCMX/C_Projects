@@ -236,8 +236,8 @@ int main(int argc, char *argv[]) {
   uint32_t *primes    = base_prime_sieve(root > PATTERN_LIMIT ? root : PATTERN_LIMIT, &npr);
   uint64_t *segment   = malloc(SEG_WORDS * sizeof(uint64_t));
   Crosser  *crossers  = malloc((npr + 1) * sizeof(Crosser));
-  uint64_t *pattern[32];
-  uint32_t  pattern_p[32];
+  uint64_t *pattern[PATTERN_LIMIT / 2 + 1]; // At most PATTERN_LIMIT / 2 + 1 primes fit below it.
+  uint32_t  pattern_p[PATTERN_LIMIT / 2 + 1];
   uint32_t  npattern  = 0;
   if (primes == NULL || segment == NULL || crossers == NULL) {
     printf("Unable to allocate sieve memory. Exiting...\n");

@@ -33,6 +33,9 @@ __extension__ typedef unsigned __int128 u128;
 #define PATTERN_LIMIT 127u   // Primes 7..127 use word patterns.
 #define K_WHEEL       30030u // Large primes cross p*k for k coprime to this.
 
+// k must stay coprime to 30, and k_index is uint16_t, so only these wheels fit.
+static_assert(K_WHEEL == 30 || K_WHEEL == 210 || K_WHEEL == 2310 || K_WHEEL == 30030);
+
 // The 8 residues coprime to 30. Bit t of a byte is residue R[t].
 static const uint32_t R[8] = {1, 7, 11, 13, 17, 19, 23, 29};
 
@@ -163,7 +166,8 @@ static uint8_t  k_gap[K_WHEEL], k_byte[8][K_WHEEL], k_bit[8][K_WHEEL];
 static void build_k_wheel(void) {
   uint32_t residues[K_WHEEL];
   for (uint32_t k = 1; k <= K_WHEEL; k++)
-    if (k % 2 && k % 3 && k % 5 && k % 7 && k % 11 && k % 13) {
+    if (k % 2 && k % 3 && k % 5 && (K_WHEEL % 7 || k % 7) && (K_WHEEL % 11 || k % 11) &&
+        (K_WHEEL % 13 || k % 13)) {
       k_index[k % K_WHEEL] = (uint16_t)k_count;
       residues[k_count++]  = k;
     }
@@ -289,8 +293,8 @@ int main(int argc, char *argv[]) {
   uint32_t *primes    = base_prime_sieve(root > PATTERN_LIMIT ? root : PATTERN_LIMIT, &npr);
   uint64_t *segment   = malloc(SEG_WORDS * sizeof(uint64_t));
   Crosser  *crossers  = malloc((npr + 1) * sizeof(Crosser));
-  uint64_t *pattern[32];
-  uint32_t  pattern_p[32];
+  uint64_t *pattern[PATTERN_LIMIT / 2 + 1]; // At most PATTERN_LIMIT / 2 + 1 primes fit below it.
+  uint32_t  pattern_p[PATTERN_LIMIT / 2 + 1];
   uint32_t  npattern  = 0;
   if (primes == NULL || segment == NULL || crossers == NULL) {
     printf("Unable to allocate sieve memory. Exiting...\n");
